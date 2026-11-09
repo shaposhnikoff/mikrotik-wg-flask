@@ -22,6 +22,23 @@
     </summary>
     <pre class="routeros-config mt-2">{{ routeros_config }}</pre>
   </details>
+
+  <!-- Fixup for a router configured with older output -->
+  <details class="mb-4">
+    <summary class="has-text-weight-semibold is-clickable" style="cursor:pointer">
+      Fix an already configured router
+    </summary>
+    <div class="notification is-warning is-light is-size-7 mt-2">
+      <p><strong>Risk:</strong> this block removes ALL peers of interface {{ server.interface_name }} and re-adds only the peers listed here. Any other peer on that interface is lost.</p>
+      <ul>
+        <li>Use it only with this saved server config: the router's {{ server.interface_name }} must have the same public key (<span style="overflow-wrap:anywhere">{{ server.public_key }}</span>). The server private key is not changed.</li>
+        <li>Phones must re-import their profile to get <code>MTU = 1280</code>.</li>
+        <li>Older firewall rules pasted earlier are not removed. An old unscoped <code>Allow established forward</code> accept rule can still match non-WireGuard traffic and bypass FastTrack; inspect the filter list and remove that rule manually to restore FastTrack.</li>
+        <li>The new rules use <code>place-before=0</code>; the filter rule list must not be empty.</li>
+      </ul>
+    </div>
+    <pre class="routeros-config mt-2">{{ fixup_config }}</pre>
+  </details>
 </div>
 
 {% for client in clients %}

@@ -20,20 +20,18 @@
   </div>
 
   <label class="label is-small">RouterOS Commands</label>
-  <pre class="routeros-config" id="routeros-pre">Generating clients will update peer list below…
-
-/interface wireguard
-add listen-port={{ server.port }} mtu=1420 name={{ server.interface_name }} private-key="{{ server.private_key }}"
-
-/ip firewall filter
-add action=accept chain=input comment="Allow Wireguard from All" dst-port={{ server.port }} protocol=udp
-add action=accept chain=input comment="Allow DNS from Wireguard Users" dst-port=53 in-interface={{ server.interface_name }} protocol=udp
-
-/ip address
-add address={{ server.network }}.1/24 comment="Wireguard Interface" interface={{ server.interface_name }} network={{ server.network }}.0
-
-/interface wireguard peers
-(peer lines will appear after you click Generate Clients)</pre>
+  <div class="content is-small mb-2">
+    <ul>
+      <li>Filter rules use <code>place-before=0</code> so they land above the default drop rules. This fails if the filter rule list is empty; RouterOS keeps its dynamic FastTrack dummy rule first.</li>
+      <li>The established/related rule is limited to <code>out-interface={{ server.interface_name }}</code> so other traffic still reaches the default FastTrack rule.</li>
+      <li>NAT assumes an existing interface list named <code>WAN</code> that contains the uplink interface. Check the WAN list before pasting.</li>
+      <li>Peer lines appear after you click Generate Clients.</li>
+      <li>A phone on a Wi-Fi network that uses the same subnet as an Allowed network cannot reach that network through the tunnel (overlapping LAN).</li>
+      <li>Firewalls on LAN hosts may block traffic from {{ server.network }}.0/24.</li>
+      <li>DNS remote requests are enabled. Keep the default WAN input drop so the router does not answer DNS from the Internet; otherwise the router becomes an open DNS resolver (DNS WAN drop).</li>
+    </ul>
+  </div>
+  <pre class="routeros-config" id="routeros-pre">{{ routeros_config }}</pre>
 
   <div class="field mt-4">
     <label class="label">Public Key</label>

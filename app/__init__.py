@@ -24,6 +24,8 @@ def create_app(config_name="default"):
 
     from app.services.config_builder import build_client_config
 
-    app.jinja_env.globals["build_client_config"] = build_client_config
+    app.jinja_env.globals["build_client_config"] = lambda server, client: build_client_config(
+        server, client, app.config["REQUIRED_ALLOWED_NETS"]
+    )
 
     return app
